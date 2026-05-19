@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Agricultural Market Information</h2>
+    <p class="lead">Latest market prices and agricultural news</p>
+    
+    <div class="alert alert-info">
+        <strong>Note:</strong> This section displays real-time market information scraped from agricultural websites.
+        The data shown here is for demonstration purposes.
+    </div>
+    
+    <div class="row">
+        {% for data in market_data %}
+        <div class="col-md-6 mb-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">{{ data.title }}</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text">{{ data.content }}</p>
+                    <small class="text-muted">Source: {{ data.source }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5>Important Market Categories</h5>
+            <div class="row mt-3">
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="text-center p-3 border rounded">
+                        <h6>Vegetables</h6>
+                        <small class="text-muted">Tomato, Potato, Onion, etc.</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="text-center p-3 border rounded">
+                        <h6>Fruits</h6>
+                        <small class="text-muted">Apple, Banana, Mango, etc.</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="text-center p-3 border rounded">
+                        <h6>Grains</h6>
+                        <small class="text-muted">Wheat, Rice, Maize, etc.</small>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6 mb-3">
+                    <div class="text-center p-3 border rounded">
+                        <h6>Spices</h6>
+                        <small class="text-muted">Turmeric, Chili, Coriander, etc.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

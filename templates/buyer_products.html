@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Available Products</h2>
+    <p class="lead">Fresh farm products directly from farmers</p>
+    
+    {% if products %}
+    <div class="row">
+        {% for product in products %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100">
+                {% if product['image'] %}
+                <img src="{{ url_for('static', filename='images/uploads/' + product['image']) }}" class="card-img-top" alt="{{ product['name'] }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <img src="https://via.placeholder.com/300x200/28a745/ffffff?text=No+Image" class="card-img-top" alt="No Image">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ product['name'] }}</h5>
+                    <p class="card-text">{{ product['description'] or 'No description available' }}</p>
+                    <ul class="list-unstyled">
+                        <li><strong>Seller:</strong> {{ product['seller_name'] }}</li>
+                        <li><strong>Category:</strong> {{ product['category'] }}</li>
+                        <li><strong>Available:</strong> {{ product['quantity'] }} units</li>
+                        <li><strong>Price:</strong> ₹{{ "%.2f"|format(product['price']) }}/unit</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ url_for('product_detail', product_id=product['id']) }}" class="btn btn-success w-100">View Details & Buy</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5">
+        <h4>No products available</h4>
+        <p>Check back later for fresh farm products.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

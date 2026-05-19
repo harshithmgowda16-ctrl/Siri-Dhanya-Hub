@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farmers Marketplace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4e73df;
+            --secondary-color: #f8f9fc;
+            --accent-color: #2e59d9;
+            --text-color: #5a5c69;
+            --light-color: #ffffff;
+        }
+        
+        body {
+            font-family: 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: var(--text-color);
+            background-color: var(--secondary-color);
+            height: 100vh;
+        }
+        
+        .navbar {
+            background-color: var(--light-color);
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        }
+        
+        .navbar-brand {
+            font-weight: 800;
+            color: var(--primary-color);
+        }
+        
+        .chat-container {
+            background-color: var(--light-color);
+            border-radius: 0.35rem;
+            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.1);
+            height: calc(100vh - 150px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            border-top-left-radius: 0.35rem;
+            border-top-right-radius: 0.35rem;
+            padding: 1rem;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .message {
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+        
+        .user-message {
+            margin-left: auto;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 1rem 1rem 0 1rem;
+            padding: 0.75rem 1rem;
+        }
+        
+        .bot-message {
+            margin-right: auto;
+            background-color: #f1f1f1;
+            border-radius: 1rem 1rem 1rem 0;
+            padding: 0.75rem 1rem;
+        }
+        
+        .chat-input {
+            border-top: 1px solid #e3e6f0;
+            padding: 1rem;
+            background-color: var(--light-color);
+            border-bottom-left-radius: 0.35rem;
+            border-bottom-right-radius: 0.35rem;
+        }
+        
+        .language-selector {
+            border-radius: 2rem;
+            padding: 0.25rem 0.5rem;
+            border: 1px solid #d1d3e2;
+        }
+        
+        .voice-btn {
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .voice-btn:hover {
+            background-color: #e9ecef;
+        }
+        
+        .voice-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .chat-container {
+                height: calc(100vh - 120px);
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top mb-4">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                🌾 Farmers Marketplace
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    {% if session.user_id %}
+                        {% if session.user_type == 'seller' %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('seller_dashboard') }}">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('seller_products') }}">My Products</a>
+                            </li>
+                        {% else %}
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ url_for('buyer_products') }}">Buy Products</a>
+                            </li>
+                        {% endif %}
+                        <li class="nav-item">
+                            <span class="nav-link">Welcome, {{ session.user_name }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="/chatbot">Chatbot</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('logout') }}">Logout</a>
+                        </li>
+                    {% else %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('login') }}">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('signup') }}">Sign Up</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-md-10">
+                <div class="chat-container">
+                    <div class="chat-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="fas fa-robot me-2"></i>ChatBot</h5>
+                        <div class="language-selector">
+                            <select id="language-select" class="form-select form-select-sm">
+                                <option value="en">English</option>
+                                <option value="hi">हिंदी (Hindi)</option>
+                                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="message bot-message">
+                            Hello! I'm your Health Assistant. How can I help you today?
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input">
+                        <div class="input-group">
+                            <input type="text" id="user-input" class="form-control" placeholder="Type your message here..." aria-label="Type your message">
+                            <button class="btn btn-outline-secondary voice-btn" type="button" id="voice-btn">
+                                <i class="fas fa-microphone"></i>
+                            </button>
+                            <button class="btn btn-primary" type="button" id="send-btn">
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        // Gemini API configuration
+        const API_KEY = 'AIzaSyCrsyiEHHtnpL2qBQwyC1LqeNoxDPKpoGQ'; // Replace with your actual API key
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${API_KEY}`;
+        
+        // DOM elements
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const sendBtn = document.getElementById('send-btn');
+        const voiceBtn = document.getElementById('voice-btn');
+        const languageSelect = document.getElementById('language-select');
+        
+        // Current language
+        let currentLanguage = 'en';
+        
+        // Language greetings
+        const greetings = {
+            en: "Hello! I'm your Health Assistant. How can I help you today?",
+            hi: "नमस्ते! मैं आपका स्वास्थ्य सहायक हूँ। आज मैं आपकी कैसे मदद कर सकता हूँ?",
+            kn: "ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ಆರೋಗ್ಯ ಸಹಾಯಕ. ಇಂದು ನಾನು ನಿಮಗೆ ಹೇಗೆ ಸಹಾಯ ಮಾಡಬಹುದು?"
+        };
+        
+        // Speech recognition setup
+        let recognition;
+        try {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+            
+            recognition.onstart = () => {
+                voiceBtn.classList.add('active');
+            };
+            
+            recognition.onend = () => {
+                voiceBtn.classList.remove('active');
+            };
+            
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+            };
+            
+            recognition.onerror = (event) => {
+                console.error('Speech recognition error', event.error);
+                voiceBtn.classList.remove('active');
+            };
+        } catch (e) {
+            console.warn('Speech recognition not supported', e);
+            voiceBtn.style.display = 'none';
+        }
+        
+        // Event listeners
+        languageSelect.addEventListener('change', (e) => {
+            currentLanguage = e.target.value;
+            // Update the initial greeting when language changes
+            const botMessages = document.querySelectorAll('.bot-message');
+            if (botMessages.length === 1) {
+                botMessages[0].textContent = greetings[currentLanguage];
+            }
+        });
+        
+        voiceBtn.addEventListener('click', () => {
+            if (recognition) {
+                recognition.lang = getSpeechRecognitionLanguage();
+                recognition.start();
+            } else {
+                alert('Speech recognition is not supported in your browser');
+            }
+        });
+        
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+        
+        // Helper functions
+        function getSpeechRecognitionLanguage() {
+            const languages = {
+                'en': 'en-US',
+                'hi': 'hi-IN',
+                'kn': 'kn-IN'
+            };
+            return languages[currentLanguage] || 'en-US';
+        }
+        
+        function addMessage(content, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'bot-message');
+            
+            // Use marked to parse markdown if needed
+            messageDiv.innerHTML = marked.parse(content);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+        
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addMessage(message, true);
+            userInput.value = '';
+            
+            try {
+                // Show typing indicator
+                const typingIndicator = document.createElement('div');
+                typingIndicator.classList.add('message', 'bot-message');
+                typingIndicator.innerHTML = '<i class="fas fa-ellipsis-h"></i>';
+                chatMessages.appendChild(typingIndicator);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // Prepare prompt with language context
+                const languageContext = {
+                    'en': 'Respond in English',
+                    'hi': 'हिंदी में उत्तर दें',
+                    'kn': 'ಕನ್ನಡದಲ್ಲಿ ಉತ್ತರಿಸಿ'
+                };
+                
+                const prompt = `${languageContext[currentLanguage]}\n\nUser: ${message}`;
+                
+                // Call Gemini API
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: prompt
+                            }]
+                        }]
+                    })
+                });
+                
+                const data = await response.json();
+                
+                // Remove typing indicator
+                chatMessages.removeChild(typingIndicator);
+                
+                // Add bot response
+                if (data.candidates && data.candidates[0].content.parts[0].text) {
+                    addMessage(data.candidates[0].content.parts[0].text, false);
+                } else {
+                    addMessage("I'm sorry, I couldn't process your request. Please try again.", false);
+                }
+            } catch (error) {
+                console.error('Error calling Gemini API:', error);
+                addMessage("I'm having trouble connecting to the server. Please try again later.", false);
+            }
+        }
+        
+        // Initialize with English
+        languageSelect.value = 'en';
+    </script>
+</body>
+</html>

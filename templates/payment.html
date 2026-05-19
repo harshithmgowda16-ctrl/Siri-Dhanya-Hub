@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Complete Your Purchase</h4>
+                </div>
+                <div class="card-body">
+                    <!-- Product Summary -->
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5>Order Summary</h5>
+                            <div class="row">
+                                <div class="col-8">
+                                    <h6>{{ product['name'] }}</h6>
+                                    <small class="text-muted">Seller: {{ product['seller_name'] }}</small>
+                                </div>
+                                <div class="col-4 text-end">
+                                    <p class="mb-1">₹{{ "%.2f"|format(product['price']) }}/unit</p>
+                                    <small>Available: {{ product['quantity'] }} units</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="quantity" class="form-label">Quantity</label>
+                                    <input type="number" class="form-control" id="quantity" name="quantity" value="1" min="1" max="{{ product['quantity'] }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Total Amount</label>
+                                    <div class="form-control" id="totalAmount">
+                                        ₹<span id="totalValue">{{ "%.2f"|format(product['price']) }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <h5 class="mb-3">Payment Details</h5>
+                        
+                        <div class="mb-3">
+                            <label for="card_holder" class="form-label">Card Holder Name</label>
+                            <input type="text" class="form-control" id="card_holder" name="card_holder" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="card_number" class="form-label">Card Number</label>
+                            <input type="text" class="form-control" id="card_number" name="card_number" placeholder="1234 5678 9012 3456" required>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="expiry_date" class="form-label">Expiry Date</label>
+                                    <input type="text" class="form-control" id="expiry_date" name="expiry_date" placeholder="MM/YY" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="cvv" class="form-label">CVV</label>
+                                    <input type="text" class="form-control" id="cvv" name="cvv" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <small>
+                                <strong>Note:</strong> This is a demo payment system. No real transaction will occur.
+                                Use any dummy data for testing.
+                            </small>
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-success btn-lg">Complete Purchase</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('quantity').addEventListener('input', function() {
+    const quantity = parseInt(this.value) || 0;
+    const price = {{ product['price'] }};
+    const total = quantity * price;
+    document.getElementById('totalValue').textContent = total.toFixed(2);
+});
+</script>
+{% endblock %}
